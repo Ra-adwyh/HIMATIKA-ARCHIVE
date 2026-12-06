@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Demo Stream XOR · HIMATIKA ARCHIVE{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Demo Stream XOR</h1>
+<p class="text-secondary">Ketik teks, lihat bagaimana tiap byte di-XOR dengan keystream. Kunci rahasia tidak ditampilkan.</p>
+<form method="post" class="panel p-3 mb-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label" for="text">Teks biasa (maks. 200 karakter)</label>
+  <input class="form-control mb-2" id="text" name="text" value="{{ text }}" maxlength="200" required>
+  <label class="form-label" for="nonce">Nonce (opsional, 32 karakter hex; kosongkan untuk acak)</label>
+  <input class="form-control mb-3 bits" id="nonce" name="nonce" value="{{ nonce }}" maxlength="32">
+  <button class="btn btn-navy">Enkripsi</button>
+</form>
+
+{% if result %}
+<div class="panel p-3 mb-3">
+  <p class="mb-1 fw-semibold">Nonce yang dipakai</p><div class="cipher-box mb-3">{{ nonce }}</div>
+  <p class="mb-1 fw-semibold">Plaintext (hex)</p><div class="plain-box bits mb-3">{{ result.plain_hex }}</div>
+  <p class="mb-1 fw-semibold">Keystream (hex)</p><div class="plain-box bits mb-3">{{ result.keystream_hex }}</div>
+  <p class="mb-1 fw-semibold">Ciphertext = plaintext XOR keystream (hex)</p><div class="cipher-box mb-3">{{ result.cipher_hex }}</div>
+  <p class="mb-1 fw-semibold">Dekripsi (ciphertext XOR keystream)</p><div class="plain-box">{{ result.decrypted }}</div>
+</div>
+
+<div class="panel p-2">
+  <div class="table-responsive">
+  <table class="table table-sm align-middle m-0 bits">
+    <thead><tr><th>#</th><th>Huruf</th><th>Plaintext</th><th>Keystream</th><th>Ciphertext</th><th>Hex</th></tr></thead>
+    <tbody>{% for r in result.rows %}
+      <tr><td>{{ r.index }}</td><td>{{ r.char }}</td><td>{{ r.plain_bin }}</td><td>{{ r.key_bin }}</td><td>{{ r.cipher_bin }}</td><td>{{ r.cipher_hex }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% if result.truncated %}<p class="small text-secondary m-2">Menampilkan 12 byte pertama dari {{ result.length }} byte.</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

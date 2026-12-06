@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tambah' if mode=='create' else 'Ubah' }} Anggota · HIMATIKA ARCHIVE{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ 'Tambah anggota' if mode=='create' else 'Ubah anggota' }}</h1>
+<form method="post" class="panel p-4" style="max-width:640px">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="mb-3"><label class="form-label" for="nim">NIM</label>
+    <input class="form-control" id="nim" name="nim" value="{{ data.nim }}" inputmode="numeric" required></div>
+  <div class="mb-3"><label class="form-label" for="name">Nama lengkap</label>
+    <input class="form-control" id="name" name="name" value="{{ data.name }}" required></div>
+  <div class="mb-3"><label class="form-label" for="email">Email</label>
+    <input class="form-control" id="email" type="email" name="email" value="{{ data.email }}" required></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label" for="sp">Program studi</label>
+      <input class="form-control" id="sp" name="study_program" value="{{ data.study_program }}"></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="yr">Angkatan</label>
+      <input class="form-control" id="yr" name="entry_year" value="{{ data.entry_year }}" inputmode="numeric" placeholder="2024" required></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="st">Status</label>
+      <select class="form-select" id="st" name="status">
+        <option value="active" {% if data.status=='active' %}selected{% endif %}>Aktif</option>
+        <option value="inactive" {% if data.status=='inactive' %}selected{% endif %}>Nonaktif</option></select></div>
+  </div>
+  <p class="small text-secondary">NIM, nama, dan email dienkripsi dengan Stream XOR sebelum disimpan ke MySQL.</p>
+  <div class="d-flex gap-2">
+    <button class="btn btn-teal">{{ 'Simpan anggota' if mode=='create' else 'Simpan perubahan' }}</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('members') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

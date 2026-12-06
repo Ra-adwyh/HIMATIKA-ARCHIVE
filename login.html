@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Masuk · HIMATIKA ARCHIVE{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <h1 class="h3 fw-bold mb-1">HIMATIKA ARCHIVE</h1>
+  <p class="text-secondary mb-4">Masuk untuk mengelola data anggota.</p>
+  <form method="post" class="panel p-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3"><label class="form-label" for="u">Username</label>
+      <input class="form-control" id="u" name="username" autocomplete="username" required autofocus></div>
+    <div class="mb-3"><label class="form-label" for="p">Password</label>
+      <input class="form-control" id="p" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn btn-navy w-100">Masuk</button>
+  </form>
+</div>
+{% endblock %}

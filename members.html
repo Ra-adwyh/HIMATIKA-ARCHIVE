@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Database Anggota · HIMATIKA ARCHIVE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 m-0">Database Anggota</h1>
+  <a class="btn btn-teal" href="{{ url_for('member_create') }}">Tambah anggota</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="panel stat"><b>{{ stats.total }}</b><small>Total anggota</small></div></div>
+  <div class="col-6 col-md-3"><div class="panel stat"><b>{{ stats.active }}</b><small>Anggota aktif</small></div></div>
+</div>
+
+<form class="panel p-3 mb-3 row g-2" method="get">
+  <div class="col-12 col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Cari nama, NIM, atau email" aria-label="Cari"></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="year" aria-label="Angkatan">
+    <option value="">Semua angkatan</option>
+    {% for y in years %}<option value="{{ y }}" {% if year==y|string %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="status" aria-label="Status">
+    <option value="">Semua status</option>
+    <option value="active" {% if status=='active' %}selected{% endif %}>Aktif</option>
+    <option value="inactive" {% if status=='inactive' %}selected{% endif %}>Nonaktif</option></select></div>
+  <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-navy flex-fill">Terapkan</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('members') }}">Atur ulang</a></div>
+</form>
+
+{% if rows %}
+<div class="panel p-2">
+<table class="table align-middle m-0 members cards-mobile">
+  <thead><tr><th>Kode</th><th>Nama</th><th>NIM</th><th>Angkatan</th><th>Status</th><th>Nama (ciphertext)</th><th></th></tr></thead>
+  <tbody>
+  {% for m in rows %}
+  <tr>
+    <td data-label="Kode">{{ m.member_code }}</td>
+    <td data-label="Nama"><a href="{{ url_for('member_detail', member_id=m.id) }}" class="fw-semibold text-decoration-none">{{ m.name }}</a></td>
+    <td data-label="NIM">{{ m.nim }}</td>
+    <td data-label="Angkatan">{{ m.entry_year }}</td>
+    <td data-label="Status"><span class="badge badge-{{ m.status }}">{{ 'Aktif' if m.status=='active' else 'Nonaktif' }}</span></td>
+    <td data-label="Ciphertext"><span class="cipher">{{ m.name_ciphertext[:20] }}{% if m.name_ciphertext|length > 20 %}…{% endif %}</span></td>
+    <td class="text-md-end text-nowrap">
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('member_edit', member_id=m.id) }}">Ubah</a>
+      <form method="post" action="{{ url_for('member_delete', member_id=m.id) }}" class="d-inline"
+            onsubmit="return confirm('Hapus {{ m.name|e }} secara permanen?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-danger">Hapus</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="panel p-4 text-center">
+  <p class="mb-3">{% if stats.total %}Tidak ada anggota yang cocok dengan filter.{% else %}Belum ada anggota. Tambahkan satu, atau isi data contoh untuk mencoba.{% endif %}</p>
+  {% if not stats.total %}
+  <form method="post" action="{{ url_for('seed_demo') }}" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-navy">Isi data contoh</button></form>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
