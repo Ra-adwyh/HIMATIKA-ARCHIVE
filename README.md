@@ -70,6 +70,3 @@ Skema / dump SQL terdapat di bagian dump.sql
 | 8 | Demo XOR | Dekripsi sama dengan teks awal |
 | 9 | Tampilan HP | Daftar tampil sebagai kartu, tanpa scroll horizontal |
 
-
-## Untuk dikembangkan (di luar tugas)
-Presensi, penugasan, arsip Google Drive, periode kepengurusan, role/permission, audit log, soft delete.
